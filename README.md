@@ -2,12 +2,11 @@
 
 # 🤖 TH3D PrintBuddy
 
-### *A tiny ESP32 desk companion that builds its own 3D printer, rages when prints fail, obeys gravity on all 4 sides, and gets **weirdly** into being held down too long.*
+### *A tiny ESP32 desk companion that builds its own 3D printer, prints & plays with 8 toys, unlocks printer mods, visits nearby buddies over Bluetooth LE, obeys gravity on all 4 sides, and gets **weirdly** into being held down too long.*
 
-[![Platform](https://img.shields.io/badge/Platform-ESP32-E7352C?style=for-the-badge&logo=espressif&logoColor=white)](https://www.espressif.com/)
-[![Display](https://img.shields.io/badge/OLED-SSD1306%20128x64-00D4FF?style=for-the-badge)](https://github.com/adafruit/Adafruit_SSD1306)
-[![Sensor](https://img.shields.io/badge/IMU-MPU--6050%206--Axis-6C63FF?style=for-the-badge)](#wiring--pinout)
-[![Build Cost](https://img.shields.io/badge/DIY%20Build-~%2415%20Breadboard-2EA043?style=for-the-badge)](#bill-of-materials)
+[![Platform](https://img.shields.io/badge/Platform-ESP32%20%7C%20S3%20%7C%20C3-E7352C?style=for-the-badge&logo=espressif&logoColor=white)](https://www.espressif.com/)
+[![Display](https://img.shields.io/badge/OLED-SH1106%20%7C%20SSD1306%20128x64-00D4FF?style=for-the-badge)](https://github.com/adafruit/Adafruit_SH110X)
+[![Bluetooth](https://img.shields.io/badge/Buddy%20Link-BLE%20Dual--Role-0082FC?style=for-the-badge&logo=bluetooth&logoColor=white)](#cross-board-ble-buddy-visiting)
 [![License](https://img.shields.io/badge/License-GPL--3.0-blue?style=for-the-badge)](LICENSE)
 
 </div>
@@ -15,141 +14,117 @@
 ---
 
 > [!WARNING]
-> **Rated R Easter Egg Inside (Built for Adults):** Hold the button down to squish PrintBuddy under a giant pixel finger and he'll panic and flail... **unless you keep pressing him down past 15 seconds.** At the 15-second mark, his panic abruptly turns into heart-eyes, floating hearts, smooth purring, and rotating R-rated lines (*"OH YEAH DADDY / PRESS ME HARDER"*, *"MY SAFE WORD / IS BANANA"*, etc.)—followed by a deadpan **`CALL ME ;)`** wink when you finally let go. *(Yes, really. You can tweak the timer at the top of the sketch if you're building one for a kid or a coworker who can't handle it.)*
+> **Rated R Easter Egg Inside (Built for Adults):** Hold the button down to squish PrintBuddy under a giant pixel finger and he'll panic and flail... **unless you keep pressing him down past 15 seconds.** At the 15-second mark, his panic abruptly turns into heart-eyes, floating hearts, smooth purring, and rotating R-rated lines (*"OH YEAH DADDY / PRESS ME HARDER"*, *"MY SAFE WORD / IS BANANA"*, etc.)—followed by a deadpan **`CALL ME ;)`** wink when you finally let go. *(Tweak `PIN_EASTER_EGG_MS` at the top of the sketch if you're building one for a kid or a coworker who can't handle it.)*
 
 ---
 
-## 🔥 Why You Want One on Your Desk
+## 🔥 What's New in `v2.4.2` (BLE-Only)
 
-Most desk pets just blink at you. **PrintBuddy** is an unhinged little maker who lives inside a 0.96" OLED on a ~$15 breadboard build:
-
-### 🖨️ He Actually Builds & Runs a 3D Printer When Bored
-Leave him alone for 10 seconds and he won't just sit there—he pulls out tools, **assembles a Cartesian 3D printer piece by piece** (`BUILD 3DP`), and starts printing real-time, layer-by-layer pixel creations (**2–3.5 minutes per print**) with a rising X-gantry, zipping hotend nozzle, spinning filament spool, and live `%` progress bar:
-- 🚤 **3DBenchy** — bounces it happily across the floor
-- 🚀 **Mini Rocket** — launches it into the air with pixel exhaust
-- 🦆 **Rubber Ducky** — bounces it around like a proud maker
-- 🎲 **Calibration Cube** — nudges and plays with his `X`-cube
-- 👑 **Tiny Crown** — wears it straight on top of his head while strutting
-
-Once finished, he plays with his new print for **2–3 minutes** before walking back to print something new. Interrupt him mid-print (by tapping, knocking him over, flipping him, or pinning him down) and **he remembers his exact object and `%` progress**—jumping right back to his printer as soon as he recovers!
-
-### 🍝 Authentic 15% Spaghetti Failure Rate & Cartoonish Meltdowns
-Because it wouldn't be real 3D printing without tragedy:
-- Every print has a **15% natural chance** to fail mid-print and erupt into a tangled pixel **spaghetti monster**.
-- Pinning him down (**35% chance**) or violently shaking him (**55% chance**) while he's printing or playing can also ruin his print.
-
-When a print fails or breaks, he loses his mind with one of **two full cartoon meltdown sequences**:
-1. **🔨 Smash the 3D Printer (`STATE_TANTRUM_PRINTER`):** Furrowed rage brows (`SPAGHETTI!!` → `#@!% SMASH!`), charges straight into his own 3D printer and explodes the spool, rails, crossbar, and hotend across the floor—then immediately regrets it (`OOPS... PARTS`), scurries around picking up all 4 scattered parts one by one, and hammers the printer back together (`FIX 3DP`).
-2. **💥 Headbutt & "Break" Your OLED Glass (`STATE_TANTRUM_SCREEN`):** Shakes with pure fury (`#@!% RAGE!!`), slams headfirst into the front glass (`CRACK!!`), spiderweb-cracks the **entire OLED display** with triangular glass shards tumbling to the floor—freezes in horror (`UH OH...`), scurries around collecting every broken glass shard off the floor, and patches the glass back together (`FIX GLASS`).
-
-### 🧲 Full 4-Way Gravity Physics
-Pick up the board and rotate it **90°, 180°, 270°, or 360°** in any direction. The MPU-6050 tracks true gravity, rotates the OLED to match whichever edge is facing down, **drops PrintBuddy onto the new floor with a splat**, and lets him scramble right back onto his feet—works seamlessly in both landscape (`128×64`) and portrait (`64×128`)!
-
-### 🕹️ Two Swappable Retro Robot Bodies (4x Tap)
-Tap the button **4 times in a row** anytime to transform with a sci-fi chime and sparkle burst:
-- **BMO Game Console Bot (Default):** Vertical retro handheld body with inset face screen, D-pad, A/B buttons, cartridge slot, and wild flailing noodle limbs.
-- **Antenna TV-Head Mech:** Wide CRT display head with bobbing rabbit-ear antennas, side tuning dials, and sturdy bipedal mech legs.
-
-### 👆 Giant Finger Pin-Down & The 15-Second Plot Twist
-- **Hold the button (`≥ 400 ms`):** A giant pixel finger drops down from the top of the screen and squishes him flat against the floor while he vibrates, sweats, flails his limbs, and screams frantic panic beeps.
-- **Keep holding past 15 seconds:** Suddenly he realizes he's *way* too into this. Panic beeps cut to a smooth purr, his eyes turn into **heart-eyes**, hearts float up beside the finger, and one of 5 rotating R-rated banners takes over the screen (`OH YEAH DADDY / PRESS ME HARDER`, `HARDER!! / DON'T STOP`, `MMMH YES / SQUISH ME`, `MY SAFE WORD / IS BANANA`, `OH GOD YES / RIGHT THERE`).
-- **Release the button:** He pops back up with a cheeky wink, chime, and **`CALL ME ;)`** banner for 2.2 seconds—then casually walks right back to his 3D printer like nothing happened.
+- **Cross-Board Auto-Detection:** One sketch (`PrintBuddy/PrintBuddy.ino`) compiles cleanly for **ESP32-S3**, **ESP32-C3 SuperMini**, and **ESP32-WROOM-32** with automatic pinout detection.
+- **1.3" SH1106 & 0.96" SSD1306 Support:** Defaults to `OLED_DRIVER_SH1106 = 1` (1.3" SH1106 / `1.30" IIC Ver: 3.1`) and `IMU_SWAP_XY = true` (vertical enclosure mount). Set `OLED_DRIVER_SH1106 = 0` for a 0.96" SSD1306 OLED or `IMU_SWAP_XY = false` for a flat breadboard IMU.
+- **Responsive 1-Button Input (`esp_timer`):** 500 Hz background asymmetric debouncer (`6 ms` press capture / `38 ms` release settle), full edge-queue drain per loop, rising-pitch tap ticks (`1380 / 1620 / 1860 Hz`), `650 ms` multi-tap window, `600 ms` pin hold (`350 ms` select inside menu), `320 ms` Stats dismiss guard, and live **OLED tap-dot pill & hold progress bars**.
+- **24/7 Desk Pacing:** Prints take ~4.5–5.5 minutes with 5–10 minute cooldowns so his 6 idle activities have room to shine (**Nap**, **Vibe Coding / `AI SLOP!!`**, **Dance**, **Workout**, **Snack**, and **Butterfly chasing**).
+- **8 Printable Toys + Floating Wall Shelf:** **Benchy**, **Rocket**, **Duck**, **Cube**, **Crown**, **Board**, **Guitar**, and **MiniBot** — each with a 3-stage play routine and saved onto his floating wall shelf in NVS.
+- **6 Random Printer Mods (max 3 per pet):** `TRB` (Turbo Hotend, -25% print time), `DLZ` (Dual-Z, ½ spaghetti chance), `AMS` (AMS Rack, +10 bonus XP), `LED` (LED Bar, extra calm grudge), `BLT` (BL-Touch, -5% fail chance), and `CHM` (Enclosure Chamber, ½ shake/pin break chance).
+- **5 Unlockable Character Skins:** **BMO Game Console Bot**, **Antenna TV-Head Mech**, **Cozmo Tread Bot** (3 prints), **Little Cat / Critter** (7 prints), and **Round Dome Bot** (*secret*: 3 meltdowns or 15 s Easter egg).
+- **Multi-Event BLE Buddy Visiting:** Nearby PrintBuddies pair automatically over Bluetooth LE (`+9 dBm`, UUID-only, 500 ms sequence dedup) and visit every **5–10 minutes** with random **Fun**, **Prank**, and **Fight** events (including 3rd-character duplicate & host-reacting shake fixes).
+- **20 s Stats, 8-Toy Trophy & Active Mods Card (`2×` tap):** Displays Level, XP, Prints, Mood/Grudge bar, Skin, all 8 toy trophy icons (`B R D C W S G M`), and active printer mods in both landscape (`128×64`) and portrait (`64×128`) orientations.
+- **Streamlined 6-Item Action Menu (`3×` tap):** `Send Visit / BLE Scan`, `Skin`, `Sound On/Off`, `Sleep Screen`, `Reboot`, and `Exit` (`1×` tap = next item instantly, hold `≥ 350 ms` = select).
+- **Reliability & Hardening:** `safeElapsed()` rollover/underflow protection, MPU-6050 zero-read auto-reinit, and `400 kHz` I2C bus scan on boot.
 
 ---
 
-## 🎮 Controls Cheat Sheet
+## 🎮 Controls Cheat Sheet (`v2.4.2`)
 
-| Input | What Happens |
+| Input | Behavior |
 | :--- | :--- |
-| **1x Button Tap** | Knocks him flat onto the floor; he winces & flails, then scrambles back up |
-| **2x Button Tap** | Toggle Mute (speaker-X icon in the top-right corner) |
-| **4x Button Tap** | Transform between **BMO Bot** and **Antenna TV-Head Mech** |
-| **Hold Button (`0.4s – 15s`)** | Giant pixel finger pins him flat in total panic; pops back up relieved on release |
-| **Hold Button (`15s+`)** | 🔥 **R-Rated Plot Twist** — heart-eyes, smooth purr, rotating cheeky banner, and **`CALL ME ;)`** wink on release |
-| **Desk Tap / Bump** | Shocked face (`!`) + stumbles/skids sideways before catching his balance |
-| **Violent Shake** | Dizzy spiral eyes + orbiting stars; flung into the wall, slides down & falls over, then scrambles up (55% chance to ruin an active print!) |
-| **Rotate / Flip Board** | Rotates display to all 4 edges, drops him to the new floor, and stands him back up |
-
----
-
-## 🛒 Bill of Materials
-
-You can build this in 10 minutes on a standard breadboard with off-the-shelf parts (~$15 total):
-
-| Qty | Part | Notes |
-| :---: | :--- | :--- |
-| 1 | **ESP32 Dev Module (30-pin ESP-WROOM-32)** | Micro-USB or USB-C (CP2102 / CH340) |
-| 1 | **0.96" I2C OLED Display (SSD1306, 128×64)** | Single-color or dual-color yellow/cyan (`0x3C`) |
-| 1 | **MPU-6050 6-Axis IMU Breakout (GY-521)** | I2C (`0x68`) |
-| 1 | **Passive Piezo Buzzer** | Standard 2-pin passive buzzer (not active) |
-| 1 | **Tactile Push Button** | Any momentary switch (big red arcade-style button recommended for maximum squishing satisfaction) |
-| 1 | **Breadboard + Jumper Wires** | Powered via USB or 3.3V breadboard rail |
+| **1× Button Tap** | Knocks him flat onto the floor; winces & flails, then scrambles back up (or wakes from Sleep / recalls visiting pet / closes Stats Card) |
+| **2× Button Tap** | Open/dismiss 20 s **Stats, 8-Toy Trophy & Active Printer Mods** card |
+| **3× Button Tap** | Open 6-item **Action Menu** (`Visit/Scan`, `Skin`, `Sound`, `Sleep`, `Reboot`, `Exit`) |
+| **Inside Action Menu** | **1× Tap** = Next item instantly · **Hold (`≥ 350 ms`)** = Select / Toggle |
+| **Hold (`0.6s – 15s`)** | Giant pixel finger pins him flat in panic; pops back up relieved on release |
+| **Hold (`15s+`)** | Rated-R Easter egg — heart-eyes, smooth purr, rotating cheeky banner, **`CALL ME ;)`** wink on release |
+| **Hold Button at Boot (3 s)** | Factory-reset `printbuddy` NVS save data (`HOLD TO RESET` → `SAVE WIPED!`) |
+| **Desk Tap / Shake / Flip** | Shocked stumble (`!`) / dizzy wall-slam / 4-way gravity drop |
 
 ---
 
 ## 🔌 Wiring & Pinout
 
-All peripherals share `3.3V` and common `GND`. The OLED and MPU-6050 share the same custom I2C bus (`GPIO 26 / 27`).
+### ESP32-S3 (actual board silkscreen)
 
-| Component | Module Pin | ESP32 Pin | Notes |
-| :--- | :--- | :--- | :--- |
-| **SSD1306 OLED (128×64)** | `SDA` | **GPIO 26** | Shared I2C (`0x3C`) |
-| **SSD1306 OLED (128×64)** | `SCL` | **GPIO 27** | Shared I2C |
-| **MPU-6050 IMU (GY-521)** | `SDA` | **GPIO 26** | Shared I2C (`0x68`) |
-| **MPU-6050 IMU (GY-521)** | `SCL` | **GPIO 27** | Shared I2C |
-| **Passive Buzzer** | `+` | **GPIO 25** | Uses ESP32 Core 3.x+ `tone()` / `noTone()` |
-| **Push Button** | Leg 1 | **GPIO 32** | `INPUT_PULLUP` (Active `LOW`), Leg 2 → `GND` |
+| Component | Module Pin | ESP32-S3 Pin | Code Constant | Notes |
+| :--- | :--- | :--- | :--- | :--- |
+| **1.3" SH1106 OLED (`1.30" IIC Ver: 3.1`)** | `SDA` / `SCL` | **GPIO 6 / GPIO 5** | `I2C_SDA_PIN = 6`, `I2C_SCL_PIN = 5` | Shared I2C (`0x3C`, `400 kHz`; auto-probes `{6,5},{5,6},{5,4},{4,5}`) |
+| **1.3" SH1106 OLED** | `VCC` / `GND` | **`5V`** / `GND` | — | Feed `5V` for onboard LDO (`R3`/`R4` keep I2C at 3.3V) |
+| **MPU-6050 (GY-521 IMU)** | `SDA` / `SCL` | **GPIO 6 / GPIO 5** | `I2C_SDA_PIN = 6`, `I2C_SCL_PIN = 5` | Shared I2C (`0x68`) |
+| **Passive Buzzer** | `+` / `-` | **GPIO 8** / `GND` | `BUZZER_PIN = 8` | Top-left silkscreen pin `8` |
+| **Push Button** | Leg 1 / Leg 2 | **GPIO 9** / `GND` | `BUTTON_PIN = 9` | `INPUT_PULLUP` (Active `LOW`), 500 Hz `esp_timer` debounce |
+
+### ESP32-C3 SuperMini
+
+| Component | Module Pin | ESP32-C3 Pin | Code Constant | Notes |
+| :--- | :--- | :--- | :--- | :--- |
+| **1.3" SH1106 OLED (`1.30" IIC Ver: 3.1`)** | `SDA` / `SCL` | **GPIO 0 / GPIO 1** | `I2C_SDA_PIN = 0`, `I2C_SCL_PIN = 1` | Shared I2C (`0x3C`, `400 kHz`) |
+| **1.3" SH1106 OLED** | `VCC` / `GND` | **`5V`** / `GND` | — | Feed `5V` for onboard LDO (`R3`/`R4` keep I2C at 3.3V) |
+| **MPU-6050 (GY-521 IMU)** | `SDA` / `SCL` | **GPIO 0 / GPIO 1** | `I2C_SDA_PIN = 0`, `I2C_SCL_PIN = 1` | Shared I2C (`0x68`) |
+| **Passive Buzzer** | `+` / `-` | **GPIO 7** / `GND` | `BUZZER_PIN = 7` | Clean non-strapping GPIO |
+| **Push Button** | Leg 1 / Leg 2 | **GPIO 10** / `GND` | `BUTTON_PIN = 10` | `INPUT_PULLUP` (Active `LOW`), 500 Hz `esp_timer` debounce |
+
+### ESP32-WROOM-32 (Original 30-Pin Dev Board)
+
+| Component | Module Pin | ESP32 Pin | Code Constant | Notes |
+| :--- | :--- | :--- | :--- | :--- |
+| **OLED & MPU-6050** | `SDA` / `SCL` | **GPIO 26 / GPIO 27** | `I2C_SDA_PIN = 26`, `I2C_SCL_PIN = 27` | Shared I2C (`0x3C` / `0x68`, `400 kHz`) |
+| **Passive Buzzer** | `+` / `-` | **GPIO 25** / `GND` | `BUZZER_PIN = 25` | Passive piezo buzzer |
+| **Push Button** | Leg 1 / Leg 2 | **GPIO 32** / `GND` | `BUTTON_PIN = 32` | `INPUT_PULLUP` (Active `LOW`) |
 
 ---
 
-## ⚡ Quick-Start: Build & Flash in 2 Minutes
+## 🤝 Cross-Board BLE Buddy Visiting
 
-### 1. Prerequisites
-- **Board Package:** `esp32` by Espressif Systems (**Core 3.x or 4.x**) — select **ESP32 Dev Module**
-- **USB Driver (Windows):** Silicon Labs **CP210x Universal Windows Driver** (`VID_10C4&PID_EA60`)
-- **Arduino Libraries** (Library Manager):
-  1. `Adafruit GFX Library`
-  2. `Adafruit SSD1306`
-  *(MPU-6050 is read directly over built-in `Wire`—no extra IMU library needed!)*
+- **Service UUID:** `7a3d0001-5072-696e-7442-756464790001`
+- **Characteristic UUID:** `7a3d0002-5072-696e-7442-756464790002`
+- **TX Power:** `+9 dBm`, `BLE_MIN_RSSI = -98`, deterministic lower-MAC client tie-breaker.
+- **Screen-Size Independent:** Normalized 8-byte packets work across landscape (`128×64`) and portrait (`64×128`) on ESP32-S3, C3, and WROOM-32.
+- **Status Icon:** Blinking dot in top-right = scanning; solid Bluetooth rune = connected.
+- **Serial Test Commands (`115200` baud):** `s` = force immediate BLE scan, `v` = trigger visit/recall.
 
-### 2. Flash with `arduino-cli`
-```bash
-git clone https://github.com/th3dstudio/PrintBuddy.git
-cd PrintBuddy
+---
 
-arduino-cli core update-index
-arduino-cli core install esp32:esp32
-arduino-cli lib install "Adafruit GFX Library" "Adafruit SSD1306"
+## 🚀 Build & Flash
 
+### Required Arduino Libraries
+1. `Adafruit GFX Library`
+2. `Adafruit SH110X` *(default: `OLED_DRIVER_SH1106 = 1` for 1.3" SH1106)*
+3. `Adafruit SSD1306` *(only if setting `OLED_DRIVER_SH1106 = 0` for 0.96" SSD1306)*
+
+### Compile & Upload (`arduino-cli`, ESP32 Core 3.x / 4.x+)
+
+```powershell
+# ESP32-S3 (USB CDC On Boot: Enabled)
+arduino-cli compile --fqbn esp32:esp32:esp32s3:CDCOnBoot=cdc PrintBuddy
+arduino-cli upload -p <COM_PORT> --fqbn esp32:esp32:esp32s3:CDCOnBoot=cdc PrintBuddy
+
+# ESP32-C3 SuperMini (USB CDC On Boot: Enabled)
+arduino-cli compile --fqbn esp32:esp32:esp32c3:CDCOnBoot=cdc PrintBuddy
+arduino-cli upload -p <COM_PORT> --fqbn esp32:esp32:esp32c3:CDCOnBoot=cdc PrintBuddy
+
+# ESP32-WROOM-32
 arduino-cli compile --fqbn esp32:esp32:esp32 PrintBuddy
 arduino-cli upload -p <COM_PORT> --fqbn esp32:esp32:esp32 PrintBuddy
 ```
 
-### 3. Or Flash with Arduino IDE
-1. Clone or download this repo and open `PrintBuddy/PrintBuddy.ino`.
-2. Install `Adafruit GFX Library` and `Adafruit SSD1306` from **Library Manager**.
-3. Select **Tools → Board → esp32 → ESP32 Dev Module** and your ESP32 serial port.
-4. Click **Upload** and open Serial Monitor at **115200 baud** to watch live state transitions (`OLED OK`, `MPU6050 OK`, `[3DP] Printing Benchy...`, `[TANTRUM]`, `[PIN] 15s Easter Egg`).
+> **Quick hardware toggle:** If you are using a **0.96" SSD1306** OLED and a **flat breadboard** MPU-6050 mount, set `#define OLED_DRIVER_SH1106 0` (line 34) and `constexpr bool IMU_SWAP_XY = false;` in `PrintBuddy/PrintBuddy.ino`.
 
 ---
 
 ## 🛠️ Easy Customization (Top of `PrintBuddy/PrintBuddy.ino`)
 
-Everything is cleanly exposed as `constexpr` constants at the top of the sketch—plus your ESP32 still has **~72% flash (~915 KB) and 93% RAM free** for your own animations, prints, and pranks!
+- **Display / IMU Orientation:** `OLED_DRIVER_SH1106`, `OLED_ROTATION`, `IMU_SWAP_XY`, `IMU_INVERT_X`, `IMU_INVERT_Y`, `ORIENT_TILT_THRESHOLD_G`
+- **Button Timing:** `DEBOUNCE_PRESS_MS`, `DEBOUNCE_RELEASE_MS`, `MULTI_TAP_WINDOW_MS`, `PIN_HOLD_MS`, `MENU_SELECT_HOLD_MS`, `STATS_DISMISS_GUARD_MS`
+- **24/7 Pacing:** `PRINT_MIN_MS`, `PRINT_MAX_MS`, `PRINT_COOLDOWN_MIN_MS`, `PRINT_COOLDOWN_MAX_MS`, `IDLE_ACT_MIN_MS`, `IDLE_ACT_MAX_MS`, `VISIT_AUTO_MIN_MS`, `VISIT_AUTO_MAX_MS`
+- **Chaos & Failure Odds:** `PRINT_FAIL_CHANCE_PCT` (`15%`), `PIN_BREAK_PRINT_CHANCE_PCT` (`35%`), `SHAKE_BREAK_PRINT_CHANCE_PCT` (`55%`)
+- **15-Second Pin Easter Egg:** `PIN_EASTER_EGG_MS`, `CALL_ME_DURATION_MS`, and `CHEEKY_PHRASES[]`
 
-- **Gravity / IMU Orientation:** `IMU_SWAP_XY`, `IMU_INVERT_X`, `IMU_INVERT_Y`, `ORIENT_TILT_THRESHOLD_G` (adjust if you seat your MPU-6050 rotated relative to the OLED)
-- **Motion Sensitivity:** `TAP_ACCEL_THRESHOLD_G`, `SHAKE_ACCEL_THRESHOLD_G`, `PICKUP_GYRO_THRESHOLD_DPS`
-- **3D Printer Timings:** `PRINTER_IDLE_DELAY_MS`, `PRINTER_BUILD_MS`, `PRINT_MIN_MS`, `PRINT_MAX_MS`, `PLAY_TOY_MIN_MS`, `PLAY_TOY_MAX_MS`
-- **Chaos & Failure Odds:** `PRINT_FAIL_CHANCE_PCT` (default `15%`), `PIN_BREAK_PRINT_CHANCE_PCT` (default `35%`), `SHAKE_BREAK_PRINT_CHANCE_PCT` (default `55%`)
-- **15-Second Pin Easter Egg:** `PIN_EASTER_EGG_MS` (default `15000UL`), `CALL_ME_DURATION_MS`, and the `CHEEKY_PHRASES[]` array (add your own unhinged lines!)
-
----
-
-## 🤝 Contributing & Ideas
-
-Built by **TH3D Studio** for makers who love 3D printing and dumb, hilarious desk gadgets. PRs are welcome—ideas for what to add next:
-- 3D-printable mini desktop enclosure (STL/STEP) with a big satisfying top squish button
-- More printable pixel models (Voron cube, Flexi Rex, nozzle clog blob, filament roll)
-- More swappable character skins & custom buzzer chiptunes
-
-*If you build a PrintBuddy, star the repo and show off your desk setup!* ⭐
+Licensed under **GNU GPL v3.0** — see [LICENSE](LICENSE).
